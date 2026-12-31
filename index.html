@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 | إلى شودو | من شيخ</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+      color: #fff;
+      overflow-x: hidden;
+      position: relative;
+    }
+    canvas#stars {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 26px 16px 60px;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 24px 20px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    h1 { font-size: 1.65rem; text-align: center; color: #ffd6e0; margin-bottom: 8px; }
+    h2 { font-size: 1.25rem; text-align: center; color: #ffeccd; margin-bottom: 12px; }
+    p.subtitle { text-align: center; color: #e2e8f0; margin-bottom: 18px; line-height: 1.7; }
+    .field { margin-bottom: 14px; }
+    label { display: block; margin-bottom: 6px; color: #ffccd5; font-size: 0.95rem; }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 0.98rem;
+    }
+    button {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff4d6d, #c9184a);
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    button.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.95rem;
+      padding: 10px 14px;
+    }
+    .error { color: #ffb3c1; text-align: center; margin-top: 12px; min-height: 22px; }
+    #content-screen { display: none; }
+    .roses { text-align: center; font-size: 1.7rem; letter-spacing: 5px; margin-bottom: 10px; }
+    .message-text { line-height: 2; font-size: 1.05rem; color: #fff5f7; white-space: pre-line; text-align: right; }
+    .footer-sign { text-align: center; margin-top: 18px; font-weight: bold; color: #ffccd5; font-size: 1.1rem; }
+
+    /* لعبة توصيل نجوم القلب */
+    .game-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.95rem;
+      color: #ffeccd;
+    }
+    .heart-stage {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 14px;
+      background: radial-gradient(circle at center, rgba(255, 77, 109, 0.14), rgba(0, 0, 0, 0.35));
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .heart-stage svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .star-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      margin: 0;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid rgba(255, 214, 224, 0.65);
+      color: #ffeccd;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 12px rgba(255, 214, 224, 0.25);
+      z-index: 2;
+    }
+    .star-node.active {
+      background: linear-gradient(135deg, #ff4d6d, #ff8fa3);
+      border-color: #fff;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(255, 77, 109, 0.95);
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+    .memory-box {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 204, 213, 0.3);
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 92px;
+      text-align: right;
+    }
+    .memory-title { color: #ffccd5; font-weight: bold; margin-bottom: 6px; font-size: 1rem; }
+    .memory-text { color: #fff5f7; line-height: 1.8; font-size: 0.98rem; }
+    .game-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+
+    /* الورقة الختامية */
+    #final-paper-wrap {
+      display: none;
+      margin-top: 18px;
+      animation: paperReveal 0.65s ease-out forwards;
+    }
+    @keyframes paperReveal {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .final-paper {
+      background: linear-gradient(180deg, #fff8f0 0%, #fce8ec 100%);
+      color: #2b1420;
+      border-radius: 20px;
+      padding: 26px 22px;
+      border: 2px solid #ffb3c6;
+      box-shadow: 
