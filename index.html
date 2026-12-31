@@ -159,3 +159,240 @@
       padding: 26px 22px;
       border: 2px solid #ffb3c6;
       box-shadow: 
+      0 14px 34px rgba(0, 0, 0, 0.45);
+      line-height: 2;
+      font-size: 1.04rem;
+    }
+    .final-paper h3 {
+      text-align: center;
+      color: #9d174d;
+      margin-bottom: 12px;
+      font-size: 1.25rem;
+    }
+    @media (max-width: 480px) {
+      .star-node { width: 38px; height: 38px; font-size: 0.9rem; }
+      .game-actions { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stars"></canvas>
+
+  <div class="container">
+    <!-- شاشة التحقق -->
+    <section id="auth-screen" class="card">
+      <h1>2026 | إلى شودو</h1>
+      <p class="subtitle">أجِب عن الأسئلة البسيطة لفتح الرسالة ولعبة النجوم.</p>
+
+      <div class="field">
+        <label for="q-day">اليوم</label>
+        <input id="q-day" type="number" placeholder="مثال: 2" />
+      </div>
+      <div class="field">
+        <label for="q-month">الشهر</label>
+        <input id="q-month" type="number" placeholder="مثال: 5" />
+      </div>
+      <div class="field">
+        <label for="q-year">السنة</label>
+        <input id="q-year" type="number" placeholder="2026" />
+      </div>
+      <div class="field">
+        <label for="q-weekday">اليوم بالأحرف</label>
+        <select id="q-weekday">
+          <option value="">اختر اليوم</option>
+          <option value="الخميس">الخميس</option>
+          <option value="الجمعة">الجمعة</option>
+          <option value="السبت">السبت</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="q-code">الرمز السري</label>
+        <input id="q-code" type="text" placeholder="اكتب الرمز" />
+      </div>
+
+      <button id="unlock-btn" type="button">فتح الهدية</button>
+      <div id="auth-error" class="error"></div>
+    </section>
+
+    <!-- المحتوى الرئيسي -->
+    <main id="content-screen">
+      <section class="card">
+        <div class="roses">🌹✨🌹</div>
+        <h2>إلى شودو</h2>
+        <div class="message-text">بداية سنة جديدة مليئة بالطمأنينة والفرح، وكل لحظة جميلة تبقى حاضرة في ذاكرتك.</div>
+        <div class="footer-sign">من شيخ</div>
+      </section>
+
+      <section class="card">
+        <h2>توصيل نجوم القلب (8 نجوم)</h2>
+        <div class="game-status">
+          <span id="star-counter">الموصول: 0 / 8</span>
+          <span id="star-hint">اضغط النجوم بالترتيب</span>
+        </div>
+
+        <div class="heart-stage" id="heart-stage">
+          <svg id="star-lines" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="memory-box">
+          <div class="memory-title" id="memory-title">ذكرى البداية</div>
+          <div class="memory-text" id="memory-text">اختر النجمة الأولى لتكشف أول سطر من الرسالة.</div>
+        </div>
+
+        <div class="game-actions">
+          <button id="reset-stars-btn" type="button" class="secondary">إعادة التوصيل</button>
+          <button id="open-paper-btn" type="button" class="secondary" disabled>الورقة الختامية</button>
+        </div>
+      </section>
+
+      <section id="final-paper-wrap">
+        <div class="final-paper">
+          <h3>الورقة الختامية</h3>
+          <p>أتمنى لك عاماً هادئاً ومشرقاً، وأن تتحقق فيه كل التفاصيل التي تحبها.</p>
+          <div class="footer-sign" style="color:#9d174d;">من شيخ</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // خلفية النجوم
+    const canvas = document.getElementById('stars');
+    const ctx = canvas.getContext('2d');
+    let starDots = [];
+
+    function resizeStars() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const count = Math.min(120, Math.floor((canvas.width * canvas.height) / 9000));
+      starDots = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        a: Math.random() * 0.7 + 0.2
+      }));
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const s of starDots) {
+        ctx.fillStyle = `rgba(255, 240, 245, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawStars);
+    }
+    window.addEventListener('resize', resizeStars);
+    resizeStars();
+    drawStars();
+
+    // التحقق وفتح المحتوى
+    const authScreen = document.getElementById('auth-screen');
+    const contentScreen = document.getElementById('content-screen');
+    const authError = document.getElementById('auth-error');
+
+    document.getElementById('unlock-btn').addEventListener('click', () => {
+      const day = document.getElementById('q-day').value.trim();
+      const month = document.getElementById('q-month').value.trim();
+      const year = document.getElementById('q-year').value.trim();
+      const weekday = document.getElementById('q-weekday').value.trim();
+      const code = document.getElementById('q-code').value.trim();
+
+      if (!day || !month || !year || !weekday || !code) {
+        authError.textContent = 'أكمل جميع الحقول أولاً.';
+        return;
+      }
+      authError.textContent = '';
+      authScreen.style.display = 'none';
+      contentScreen.style.display = 'block';
+    });
+
+    // لعبة توصيل 8 نجوم على شكل قلب
+    const nodes = [
+      { x: 50, y: 28, title: 'النجمة 1', text: 'بداية الحكاية بكلمة بسيطة تبقى.' },
+      { x: 72, y: 14, title: 'النجمة 2', text: 'تفاصيل صغيرة تصنع فرقاً كبيراً.' },
+      { x: 88, y: 34, title: 'النجمة 3', text: 'حضور هادئ يترك أثراً طيباً.' },
+      { x: 78, y: 60, title: 'النجمة 4', text: 'صبر وودّ يجمعان ما لا تجمعه المسافات.' },
+      { x: 50, y: 88, title: 'النجمة 5', text: 'نقطة التقاء كل المعاني الجميلة.' },
+      { x: 22, y: 60, title: 'النجمة 6', text: 'ذكرى لا تفقد بريقها مع الوقت.' },
+      { x: 12, y: 34, title: 'النجمة 7', text: 'أمنية صادقة بأن يكون القادم أجمل.' },
+      { x: 28, y: 14, title: 'النجمة 8', text: 'اكتمل القلب — افتح الورقة الختامية.' }
+    ];
+
+    const stage = document.getElementById('heart-stage');
+    const svgLines = document.getElementById('star-lines');
+    const counterEl = document.getElementById('star-counter');
+    const titleEl = document.getElementById('memory-title');
+    const textEl = document.getElementById('memory-text');
+    const openPaperBtn = document.getElementById('open-paper-btn');
+    const finalPaperWrap = document.getElementById('final-paper-wrap');
+
+    let nextIndex = 0;
+    const buttons = [];
+
+    function renderGame() {
+      buttons.forEach(b => b.remove());
+      buttons.length = 0;
+      svgLines.innerHTML = '';
+      nextIndex = 0;
+      openPaperBtn.disabled = true;
+      finalPaperWrap.style.display = 'none';
+      counterEl.textContent = 'الموصول: 0 / 8';
+      titleEl.textContent = 'ذكرى البداية';
+      textEl.textContent = 'اضغط النجمة 1 لتبدأ التوصيل.';
+
+      nodes.forEach((n, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'star-node';
+        btn.style.left = `${n.x}%`;
+        btn.style.top = `${n.y}%`;
+        btn.textContent = `${idx + 1}`;
+        btn.addEventListener('click', () => handleStarClick(idx));
+        stage.appendChild(btn);
+        buttons.push(btn);
+      });
+    }
+
+    function handleStarClick(idx) {
+      if (idx !== nextIndex) {
+        textEl.textContent = `اختر النجمة رقم ${nextIndex + 1} أولاً.`;
+        return;
+      }
+      buttons[idx].classList.add('active');
+      titleEl.textContent = nodes[idx].title;
+      textEl.textContent = nodes[idx].text;
+
+      if (idx > 0) {
+        const prev = nodes[idx - 1];
+        const curr = nodes[idx];
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', prev.x);
+        line.setAttribute('y1', prev.y);
+        line.setAttribute('x2', curr.x);
+        line.setAttribute('y2', curr.y);
+        line.setAttribute('stroke', '#ff8fa3');
+        line.setAttribute('stroke-width', '1.4');
+        svgLines.appendChild(line);
+      }
+
+      nextIndex++;
+      counterEl.textContent = `الموصول: ${nextIndex} / 8`;
+
+      if (nextIndex === nodes.length) {
+        openPaperBtn.disabled = false;
+        textEl.textContent = 'اكتملت النجوم الثمانية! يمكنك الآن فتح الورقة الختامية.';
+      }
+    }
+
+    document.getElementById('reset-stars-btn').addEventListener('click', renderGame);
+    openPaperBtn.addEventListener('click', () => {
+      finalPaperWrap.style.display = 'block';
+      finalPaperWrap.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    renderGame();
+  </script>
+</body>
+</html>
